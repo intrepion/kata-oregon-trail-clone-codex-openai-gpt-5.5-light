@@ -9,7 +9,8 @@ export default defineConfig({
   },
   use: {
     baseURL: "http://127.0.0.1:4397",
-    trace: "on-first-retry"
+    trace: "on-first-retry",
+    launchOptions: { chromiumSandbox: process.env.COVERAGE_LOCAL_SANDBOX === "1" }
   },
   projects: [
     {

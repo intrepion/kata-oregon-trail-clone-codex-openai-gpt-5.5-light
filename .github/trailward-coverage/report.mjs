@@ -7,6 +7,7 @@ import { chromium } from 'playwright';
 import { expect } from '@playwright/test';
 import instrumentation from 'istanbul-lib-instrument';
 import coverage from 'istanbul-lib-coverage';
+import { edgeCases } from './edge-cases.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const files = (await fs.readdir(path.join(root, 'src'))).filter(name =>
@@ -35,7 +36,7 @@ let browser;
 try {
   await server.listen();
   const origin='http://127.0.0.1:'+server.httpServer.address().port;
-  browser=await chromium.launch({executablePath:process.env.TRAILWARD_CHROMIUM});
+  browser=await chromium.launch({executablePath:process.env.TRAILWARD_CHROMIUM,chromiumSandbox:process.env.COVERAGE_LOCAL_SANDBOX==="1"});
   const page=await browser.newPage();
   const errors=[];
   page.on('pageerror', error=>errors.push(error.message));
@@ -128,6 +129,13 @@ try {
   if (!shipped) {
     assert.ok(observed);
     merged.merge(observed);
+    if (!process.argv.includes('--baseline')) {
+      await edgeCases(browser, origin, async (scenario) => {
+        const counts = await scenario.evaluate(() => globalThis.__coverage__);
+        assert.ok(counts, 'Missing authored coverage for scenario');
+        merged.merge(counts);
+      });
+    }
     console.log(JSON.stringify({ summary:merged.getCoverageSummary().toJSON(), files:merged.toJSON() }));
   }
 } finally {
