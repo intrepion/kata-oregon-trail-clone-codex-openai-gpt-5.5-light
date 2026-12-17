@@ -13,7 +13,7 @@
     "check": "npm run build:file && npm run test && npm run test:e2e"
   },
   "dependencies": {
-    "vite": "^8.3.5"
+    "vite": "^8.4.4"
   },
   "devDependencies": {
     "@playwright/test": "^1.48.2",
